@@ -6,11 +6,13 @@ import { Header } from "@/components/Header";
 import { LeadForm } from "@/components/LeadForm";
 import { SizeSelector } from "@/components/SizeSelector";
 import { ThankYouScreen } from "@/components/ThankYouScreen";
-import type {
-  CreateLeadResponse,
-  StoredLeadSession,
-  UpdateLeadSizeResponse,
-  UtmParams,
+import { trackMetaEvent } from "@/lib/meta-pixel";
+import {
+  PRODUCT_LABELS,
+  type CreateLeadResponse,
+  type StoredLeadSession,
+  type UpdateLeadSizeResponse,
+  type UtmParams,
 } from "@/types/lead";
 
 const LEAD_SESSION_KEY = "spring_pal_lead_session_v1";
@@ -95,6 +97,13 @@ export function LeadFunnel() {
   }
 
   function handleLeadCreated(data: CreateLeadResponse, customerName: string) {
+    if (!data.deduplicated) {
+      trackMetaEvent("Lead", {
+        content_name: PRODUCT_LABELS[data.productType],
+        content_category: data.productType,
+      });
+    }
+
     const nextSession: StoredLeadSession = {
       leadId: data.leadId,
       couponCode: data.couponCode,
@@ -112,6 +121,12 @@ export function LeadFunnel() {
 
   function handleSizeConfirmed(data: UpdateLeadSizeResponse) {
     if (!session) return;
+
+    trackMetaEvent("CompleteRegistration", {
+      content_name: PRODUCT_LABELS[session.productType],
+      content_category: session.productType,
+      status: "completed",
+    });
 
     const completedSession: StoredLeadSession = {
       ...session,
