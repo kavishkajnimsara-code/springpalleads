@@ -78,7 +78,7 @@ export function ProductSelector({
                   className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
                 />
                 <span
-                  className={`absolute top-2 left-2 rounded-full px-3 py-1 text-xs font-extrabold tracking-wide text-white uppercase shadow-sm sm:px-3.5 sm:py-1.5 sm:text-sm ${
+                  className={`absolute top-2 left-2 rounded-full px-3.5 py-1 text-sm font-extrabold tracking-wide text-white uppercase shadow-sm sm:px-4 sm:py-1.5 sm:text-base ${
                     option.id === "mattress_only"
                       ? "bg-brand"
                       : "bg-[#A82443]"

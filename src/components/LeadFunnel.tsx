@@ -157,7 +157,7 @@ export function LeadFunnel() {
             <div className="text-center">
               <h1 className="font-sinhala text-xl leading-relaxed font-bold tracking-normal text-slate-900 sm:text-2xl">
                 ඔබේ නම සහ දුරකථන අංකය ඇතුළත් කර{" "}
-                <span className="inline-block rounded-lg bg-brand px-2.5 py-0.5 font-extrabold text-white shadow-xs">
+                <span className="font-extrabold text-[#A82443]">
                   Discount Coupon
                 </span>{" "}
                 එක ලබාගන්න

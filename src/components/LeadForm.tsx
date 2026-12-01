@@ -118,7 +118,7 @@ export function LeadForm({ utm, onLeadCreated }: LeadFormProps) {
       {/* Customer Details */}
       <div className="space-y-3.5">
         <p className="text-sm font-semibold text-slate-900">
-          2. Enter your details to get 50% Offer
+          2. Enter your details to get the Offer
         </p>
 
         {/* Honeypot anti-spam field */}
