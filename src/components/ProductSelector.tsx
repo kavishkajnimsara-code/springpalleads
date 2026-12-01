@@ -14,18 +14,18 @@ interface ProductOption {
 
 const PRODUCT_OPTIONS: readonly ProductOption[] = [
   {
-    id: "mattress_only",
-    title: "Mattress Only",
-    badge: "50% OFF",
-    imageSrc: "/images/mattress-only.jpg",
-    imageAlt: "Spring Pal premium spring mattress",
-  },
-  {
     id: "divan_bed_mattress",
     title: "Divan Bed + Mattress",
     badge: "40% OFF",
     imageSrc: "/images/divan-bed-bundle.jpg",
     imageAlt: "Spring Pal divan bed and mattress bundle",
+  },
+  {
+    id: "mattress_only",
+    title: "Mattress Only",
+    badge: "50% OFF",
+    imageSrc: "/images/mattress-only.jpg",
+    imageAlt: "Spring Pal premium spring mattress",
   },
 ];
 

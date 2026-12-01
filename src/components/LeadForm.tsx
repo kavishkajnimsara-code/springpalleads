@@ -21,7 +21,8 @@ interface LeadFormProps {
 }
 
 export function LeadForm({ utm, onLeadCreated }: LeadFormProps) {
-  const [productType, setProductType] = useState<ProductType>("mattress_only");
+  const [productType, setProductType] =
+    useState<ProductType>("divan_bed_mattress");
   const [customerName, setCustomerName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [website, setWebsite] = useState(""); // Honeypot field
