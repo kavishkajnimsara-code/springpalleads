@@ -156,9 +156,9 @@ export function LeadFunnel() {
             {/* High-Converting Hero Copy */}
             <div className="text-center">
               <h1 className="font-sinhala text-xl leading-relaxed font-bold tracking-normal text-slate-900 sm:text-2xl">
-                ඔබේ විස්තර ඇතුළත් කර{" "}
-                <span className="font-extrabold text-brand">50%ක්</span> දක්වා
-                වට්ටම් ලබාගන්න
+                ඔබේ නම සහ දුරකථන අංකය ඇතුළත් කර{" "}
+                <span className="font-extrabold text-brand">40%</span> Discount
+                Coupon එක ලබාගන්න
               </h1>
             </div>
 
