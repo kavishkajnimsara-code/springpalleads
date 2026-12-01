@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { generateCouponCode } from "@/lib/coupon";
 import { createLeadUpdateToken } from "@/lib/lead-token";
+import { parseCookieValue, sendMetaWebsiteLeadEvent } from "@/lib/meta-capi";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import {
@@ -188,11 +189,28 @@ export async function POST(request: Request) {
     }
 
     const { token, expiresAt } = createLeadUpdateToken(insertedLead.id);
+    const metaEventId = `lead-${insertedLead.id}`;
+
+    // Send server-side Lead event to Meta Conversions API (deduplicated with browser Pixel via metaEventId)
+    const cookieHeader = request.headers.get("cookie");
+    await sendMetaWebsiteLeadEvent({
+      eventId: metaEventId,
+      leadId: insertedLead.id,
+      customerName: nameResult.value,
+      phoneNumber: phoneResult.normalized,
+      productType: productResult.value,
+      eventSourceUrl: request.headers.get("referer"),
+      clientIp,
+      userAgent: request.headers.get("user-agent"),
+      fbp: parseCookieValue(cookieHeader, "_fbp"),
+      fbc: parseCookieValue(cookieHeader, "_fbc"),
+    });
 
     return NextResponse.json<CreateLeadResponse>(
       {
         leadId: insertedLead.id,
         couponCode,
+        metaEventId,
         updateToken: token,
         expiresAt,
         normalizedPhone: phoneResult.normalized,

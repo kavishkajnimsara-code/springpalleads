@@ -5,25 +5,29 @@ declare global {
     fbq?: (
       command: "init" | "track" | "trackCustom",
       eventNameOrPixelId: string,
-      params?: Record<string, unknown>
+      params?: Record<string, unknown>,
+      options?: { eventID?: string }
     ) => void;
   }
 }
 
 /**
  * Safely triggers a standard Meta Pixel event (e.g., "Lead", "CompleteRegistration").
- * Fails silently if the pixel script is blocked or not yet loaded.
+ * Supports optional `eventId` for automatic deduplication with Meta Conversions API.
  */
 export function trackMetaEvent(
   eventName: string,
-  params?: Record<string, unknown>
+  params?: Record<string, unknown>,
+  eventId?: string
 ): void {
   if (typeof window === "undefined" || typeof window.fbq !== "function") {
     return;
   }
 
   try {
-    if (params) {
+    if (eventId) {
+      window.fbq("track", eventName, params ?? {}, { eventID: eventId });
+    } else if (params) {
       window.fbq("track", eventName, params);
     } else {
       window.fbq("track", eventName);

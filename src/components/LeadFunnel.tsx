@@ -98,10 +98,14 @@ export function LeadFunnel() {
 
   function handleLeadCreated(data: CreateLeadResponse, customerName: string) {
     if (!data.deduplicated) {
-      trackMetaEvent("Lead", {
-        content_name: PRODUCT_LABELS[data.productType],
-        content_category: data.productType,
-      });
+      trackMetaEvent(
+        "Lead",
+        {
+          content_name: PRODUCT_LABELS[data.productType],
+          content_category: data.productType,
+        },
+        data.metaEventId
+      );
     }
 
     const nextSession: StoredLeadSession = {

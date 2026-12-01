@@ -8,6 +8,12 @@ import { checkRateLimit } from "../rate-limit";
 import { buildLeadsCsv, escapeCsvCell } from "../admin-csv";
 import { generateCouponCode } from "../coupon";
 import {
+  hashMetaPhone,
+  hashMetaValue,
+  parseCookieValue,
+  splitNameParts,
+} from "../meta-capi";
+import {
   normalizeSriLankanPhone,
   sanitizeUtmParams,
   validateCustomerName,
@@ -195,5 +201,31 @@ describe("Custom discount coupon code generator", () => {
   it("formats coupon as SP50- followed by the last 7 digits of the contact number", () => {
     assert.equal(generateCouponCode("+94716494884"), "SP50-6494884");
     assert.equal(generateCouponCode("077 123 4567"), "SP50-1234567");
+  });
+});
+
+describe("Meta Conversions API helpers", () => {
+  it("hashes normalized phone numbers consistently with SHA-256", () => {
+    assert.equal(
+      hashMetaPhone("+94 71 649 4884"),
+      hashMetaPhone("94716494884")
+    );
+    assert.equal(hashMetaPhone("+94716494884").length, 64);
+    assert.equal(hashMetaValue("  LK "), hashMetaValue("lk"));
+  });
+
+  it("splits customer names and parses Meta cookies cleanly", () => {
+    assert.deepEqual(splitNameParts("Kasun Janindu Perera"), {
+      firstName: "Kasun",
+      lastName: "Perera",
+    });
+    assert.deepEqual(splitNameParts("Kasun"), {
+      firstName: "Kasun",
+      lastName: null,
+    });
+    assert.equal(
+      parseCookieValue("_fbp=fb.1.12345.67890; _fbc=fb.1.99999.abc", "_fbc"),
+      "fb.1.99999.abc"
+    );
   });
 });

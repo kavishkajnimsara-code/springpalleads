@@ -69,6 +69,7 @@ export interface CreateLeadRequest {
 export interface CreateLeadResponse {
   leadId: string;
   couponCode: string;
+  metaEventId?: string;
   updateToken: string;
   expiresAt: string;
   normalizedPhone: string;

@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { isValidCallStatus } from "@/lib/admin-leads";
+import { sendMetaCrmConversionEvent } from "@/lib/meta-capi";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { getAuthenticatedAdmin } from "@/lib/supabase-auth";
 import { isValidUuid, sanitizeText } from "@/lib/validation";
-import type { ApiErrorResponse } from "@/types/lead";
+import type { ApiErrorResponse, ProductType } from "@/types/lead";
 
 export const runtime = "nodejs";
 
@@ -76,7 +77,9 @@ export async function PATCH(
       .from("leads")
       .update(updates)
       .eq("id", leadId)
-      .select("id, call_status, admin_notes, updated_at")
+      .select(
+        "id, customer_name, phone_number, product_type, call_status, admin_notes, updated_at"
+      )
       .maybeSingle();
 
     if (error) {
@@ -101,6 +104,20 @@ export async function PATCH(
         { error: "Lead not found.", code: "NOT_FOUND" },
         { status: 404 }
       );
+    }
+
+    if (body.callStatus === "converted") {
+      const productType: ProductType =
+        updated.product_type === "divan_bed_mattress"
+          ? "divan_bed_mattress"
+          : "mattress_only";
+      await sendMetaCrmConversionEvent({
+        leadId: updated.id,
+        customerName: updated.customer_name,
+        phoneNumber: updated.phone_number,
+        productType,
+        callStatus: "converted",
+      });
     }
 
     return NextResponse.json(
