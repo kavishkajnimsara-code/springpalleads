@@ -78,10 +78,10 @@ export function ProductSelector({
                   className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
                 />
                 <span
-                  className={`absolute top-2 left-2 rounded-full tracking-wide uppercase shadow-sm ${
+                  className={`absolute top-2 left-2 rounded-full px-3 py-1 text-xs font-extrabold tracking-wide text-white uppercase shadow-sm sm:px-3.5 sm:py-1.5 sm:text-sm ${
                     option.id === "mattress_only"
-                      ? "bg-brand px-3 py-1 text-xs font-extrabold text-white sm:px-3.5 sm:py-1.5 sm:text-sm"
-                      : "bg-[#800020] px-2.5 py-1 text-[11px] font-bold text-white sm:px-3 sm:text-xs"
+                      ? "bg-brand"
+                      : "bg-[#A82443]"
                   }`}
                 >
                   {option.badge}
