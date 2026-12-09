@@ -594,10 +594,10 @@ export function AdminDashboard({
                       <th className="px-4 py-3">Date &amp; Time</th>
                       <th className="px-4 py-3">Customer</th>
                       <th className="px-4 py-3">Contact Number</th>
-                      <th className="px-4 py-3">Actions</th>
                       <th className="px-4 py-3">Product &amp; Size</th>
                       <th className="px-4 py-3">Funnel</th>
                       <th className="px-4 py-3">Campaign</th>
+                      <th className="px-4 py-3">Actions</th>
                       <th className="px-4 py-3">Call Status</th>
                       <th className="px-4 py-3">Notes</th>
                     </tr>
@@ -634,31 +634,6 @@ export function AdminDashboard({
                           </p>
                         </td>
 
-                        <td className="px-4 py-3.5 align-top whitespace-nowrap">
-                          <div className="flex items-center gap-1.5">
-                            <a
-                              href={`tel:${lead.phone_number}`}
-                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                            >
-                              <Phone className="h-3.5 w-3.5 text-slate-500" />
-                              Call
-                            </a>
-                            <a
-                              href={getWhatsAppUrl(
-                                lead.phone_number,
-                                lead.customer_name,
-                                lead.coupon_code
-                              )}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
-                            >
-                              <MessageCircle className="h-3.5 w-3.5" />
-                              WhatsApp
-                            </a>
-                          </div>
-                        </td>
-
                         <td className="px-4 py-3.5 align-top">
                           <p className="text-xs font-semibold text-slate-900">
                             {PRODUCT_LABELS[lead.product_type]}
@@ -693,6 +668,31 @@ export function AdminDashboard({
                                 .join(" / ")}
                             </p>
                           )}
+                        </td>
+
+                        <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                          <div className="flex items-center gap-1.5">
+                            <a
+                              href={`tel:${lead.phone_number}`}
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                            >
+                              <Phone className="h-3.5 w-3.5 text-slate-500" />
+                              Call
+                            </a>
+                            <a
+                              href={getWhatsAppUrl(
+                                lead.phone_number,
+                                lead.customer_name,
+                                lead.coupon_code
+                              )}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                            >
+                              <MessageCircle className="h-3.5 w-3.5" />
+                              WhatsApp
+                            </a>
+                          </div>
                         </td>
 
                         <td className="px-4 py-3.5 align-top">
