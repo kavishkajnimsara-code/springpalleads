@@ -398,7 +398,7 @@ export function AdminDashboard({
     <div className="min-h-screen bg-slate-50 text-slate-900">
       {/* Top Navigation Bar */}
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -453,7 +453,7 @@ export function AdminDashboard({
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-[1600px] space-y-5 px-4 py-6 sm:px-6">
         {/* Error Banner */}
         {errorBanner && (
           <div
@@ -682,19 +682,33 @@ export function AdminDashboard({
             {/* Desktop Table */}
             <div className="hidden overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs lg:block">
               <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-left text-sm">
+                <table className="w-full border-collapse text-left text-xs xl:text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      <th className="px-4 py-3">Date &amp; Time</th>
-                      <th className="px-4 py-3">Customer</th>
-                      <th className="px-4 py-3">Contact Number</th>
-                      <th className="px-4 py-3">Product &amp; Size</th>
-                      <th className="px-4 py-3">Funnel</th>
-                      <th className="px-4 py-3">Campaign</th>
-                      <th className="px-4 py-3">Actions</th>
-                      <th className="px-4 py-3">Agent</th>
-                      <th className="px-4 py-3">Call Status</th>
-                      <th className="px-4 py-3">Notes</th>
+                    <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                      <th className="px-2.5 py-3 whitespace-nowrap xl:px-3">
+                        Date &amp; Time
+                      </th>
+                      <th className="px-2.5 py-3 xl:px-3">Customer</th>
+                      <th className="px-2.5 py-3 whitespace-nowrap xl:px-3">
+                        Contact Number
+                      </th>
+                      <th className="px-2.5 py-3 xl:px-3">Product &amp; Size</th>
+                      <th className="px-2.5 py-3 whitespace-nowrap xl:px-3">
+                        Funnel
+                      </th>
+                      <th className="px-2.5 py-3 xl:px-3">Campaign</th>
+                      <th className="px-2.5 py-3 whitespace-nowrap xl:px-3">
+                        Actions
+                      </th>
+                      <th className="px-2.5 py-3 whitespace-nowrap xl:px-3">
+                        Agent
+                      </th>
+                      <th className="px-2.5 py-3 whitespace-nowrap xl:px-3">
+                        Call Status
+                      </th>
+                      <th className="px-2.5 py-3 whitespace-nowrap xl:px-3">
+                        Notes
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -703,44 +717,47 @@ export function AdminDashboard({
                         key={lead.id}
                         className="transition-colors hover:bg-slate-50/60"
                       >
-                        <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                        <td className="px-2.5 py-3 align-top whitespace-nowrap xl:px-3">
                           <p className="text-xs font-semibold text-slate-900">
                             {formatSlDate(lead.created_at)}
                           </p>
-                          <p className="mt-0.5 text-xs text-slate-500">
+                          <p className="mt-0.5 text-[11px] text-slate-500">
                             {formatSlTime(lead.created_at)}
                           </p>
                         </td>
 
-                        <td className="px-4 py-3.5 align-top">
-                          <p className="font-bold text-slate-900">
+                        <td className="max-w-[160px] px-2.5 py-3 align-top xl:max-w-[190px] xl:px-3">
+                          <p
+                            className="truncate text-sm font-bold text-slate-900"
+                            title={lead.customer_name}
+                          >
                             {lead.customer_name}
                           </p>
                           {lead.coupon_code && (
-                            <span className="mt-1 inline-block rounded-md bg-brand-soft px-2 py-0.5 font-mono text-[11px] font-bold text-brand-darker">
+                            <span className="mt-1 inline-block rounded-md bg-brand-soft px-1.5 py-0.5 font-mono text-[10px] font-bold text-brand-darker">
                               {lead.coupon_code}
                             </span>
                           )}
                         </td>
 
-                        <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                        <td className="px-2.5 py-3 align-top whitespace-nowrap xl:px-3">
                           <p className="text-sm font-bold text-slate-900">
                             {lead.phone_number}
                           </p>
                         </td>
 
-                        <td className="px-4 py-3.5 align-top">
+                        <td className="max-w-[140px] px-2.5 py-3 align-top xl:px-3">
                           <p className="text-xs font-semibold text-slate-900">
                             {PRODUCT_LABELS[lead.product_type]}
                           </p>
-                          <p className="mt-0.5 text-xs text-slate-600">
+                          <p className="mt-0.5 text-[11px] text-slate-600">
                             {lead.size_label ?? "No size selected yet"}
                           </p>
                         </td>
 
-                        <td className="px-4 py-3.5 align-top">
+                        <td className="px-2.5 py-3 align-top whitespace-nowrap xl:px-3">
                           <span
-                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                            className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                               lead.lead_status === "completed"
                                 ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"
                                 : "bg-amber-50 text-amber-800 ring-1 ring-amber-200"
@@ -748,16 +765,19 @@ export function AdminDashboard({
                           >
                             {lead.lead_status === "completed"
                               ? "Completed"
-                              : "Pending Size"}
+                              : "Pending"}
                           </span>
                         </td>
 
-                        <td className="px-4 py-3.5 align-top text-xs text-slate-600">
-                          <p className="font-medium text-slate-800">
+                        <td className="max-w-[120px] px-2.5 py-3 align-top text-xs text-slate-600 xl:max-w-[145px] xl:px-3">
+                          <p
+                            className="truncate font-medium text-slate-800"
+                            title={lead.utm_campaign ?? undefined}
+                          >
                             {lead.utm_campaign ?? "—"}
                           </p>
                           {(lead.utm_source || lead.source) && (
-                            <p className="mt-0.5 text-[11px] text-slate-500">
+                            <p className="mt-0.5 truncate text-[11px] text-slate-500">
                               {[lead.utm_source ?? lead.source, lead.utm_medium]
                                 .filter(Boolean)
                                 .join(" / ")}
@@ -765,13 +785,13 @@ export function AdminDashboard({
                           )}
                         </td>
 
-                        <td className="px-4 py-3.5 align-top whitespace-nowrap">
-                          <div className="flex items-center gap-1.5">
+                        <td className="px-2.5 py-3 align-top whitespace-nowrap xl:px-3">
+                          <div className="flex items-center gap-1">
                             <a
                               href={`tel:${lead.phone_number}`}
-                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
                             >
-                              <Phone className="h-3.5 w-3.5 text-slate-500" />
+                              <Phone className="h-3 w-3 text-slate-500" />
                               Call
                             </a>
                             <a
@@ -782,16 +802,16 @@ export function AdminDashboard({
                               )}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                              className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
                             >
-                              <MessageCircle className="h-3.5 w-3.5" />
+                              <MessageCircle className="h-3 w-3" />
                               WhatsApp
                             </a>
                           </div>
                         </td>
 
-                        <td className="px-4 py-3.5 align-top whitespace-nowrap">
-                          <div className="flex items-center gap-1.5">
+                        <td className="px-2.5 py-3 align-top whitespace-nowrap xl:px-3">
+                          <div className="flex items-center gap-1">
                             <select
                               aria-label={`Assigned agent for ${lead.customer_name}`}
                               disabled={Boolean(savingAgentIds[lead.id])}
@@ -799,7 +819,7 @@ export function AdminDashboard({
                               onChange={(e) =>
                                 void handleAgentChange(lead.id, e.target.value)
                               }
-                              className={`cursor-pointer rounded-lg border px-2 py-1 text-xs font-semibold focus:outline-none disabled:opacity-60 ${
+                              className={`max-w-[110px] cursor-pointer rounded-lg border px-1.5 py-1 text-[11px] font-semibold focus:outline-none disabled:opacity-60 ${
                                 lead.assigned_agent
                                   ? "border-brand-border bg-brand-soft/60 text-brand-darker"
                                   : "border-slate-200 bg-white text-slate-500"
@@ -813,13 +833,13 @@ export function AdminDashboard({
                               ))}
                             </select>
                             {savedAgentIds[lead.id] && (
-                              <Check className="h-3.5 w-3.5 text-emerald-600" />
+                              <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
                             )}
                           </div>
                         </td>
 
-                        <td className="px-4 py-3.5 align-top">
-                          <div className="flex items-center gap-1.5">
+                        <td className="px-2.5 py-3 align-top whitespace-nowrap xl:px-3">
+                          <div className="flex items-center gap-1">
                             <select
                               aria-label={`Call status for ${lead.customer_name}`}
                               disabled={Boolean(savingLeadIds[lead.id])}
@@ -830,7 +850,7 @@ export function AdminDashboard({
                                   e.target.value as CallStatus
                                 )
                               }
-                              className={`cursor-pointer rounded-lg border px-2 py-1 text-xs font-semibold focus:outline-none disabled:opacity-60 ${
+                              className={`cursor-pointer rounded-lg border px-1.5 py-1 text-[11px] font-semibold focus:outline-none disabled:opacity-60 ${
                                 CALL_STATUS_STYLES[lead.call_status]
                               }`}
                             >
@@ -843,21 +863,21 @@ export function AdminDashboard({
                               ))}
                             </select>
                             {savedLeadIds[lead.id] && (
-                              <Check className="h-3.5 w-3.5 text-emerald-600" />
+                              <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
                             )}
                           </div>
                         </td>
 
-                        <td className="px-4 py-3.5 align-top">
+                        <td className="px-2.5 py-3 align-top whitespace-nowrap xl:px-3">
                           <button
                             type="button"
                             onClick={() => {
                               setEditingNotesLead(lead);
                               setNotesDraft(lead.admin_notes ?? "");
                             }}
-                            className="inline-flex max-w-[180px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                            className="inline-flex max-w-[115px] cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
                           >
-                            <StickyNote className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                            <StickyNote className="h-3 w-3 shrink-0 text-slate-400" />
                             <span className="truncate">
                               {lead.admin_notes ? lead.admin_notes : "Add note"}
                             </span>
