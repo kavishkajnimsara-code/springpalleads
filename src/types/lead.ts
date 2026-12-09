@@ -9,6 +9,20 @@ export type CallStatus =
   | "converted"
   | "closed";
 
+export const ADMIN_AGENTS = [
+  "Nipuna",
+  "Dhananjaya",
+  "Dilshan",
+  "Maleesha",
+  "Shehan",
+  "Sheron",
+  "Lilumi",
+  "Tharindi",
+  "Tharuki",
+] as const;
+
+export type AdminAgent = (typeof ADMIN_AGENTS)[number];
+
 export interface AdminLeadRecord {
   id: string;
   customer_name: string;
@@ -20,6 +34,7 @@ export interface AdminLeadRecord {
   size_label: string | null;
   lead_status: LeadStatus;
   call_status: CallStatus;
+  assigned_agent: string | null;
   admin_notes: string | null;
   source: string | null;
   utm_source: string | null;

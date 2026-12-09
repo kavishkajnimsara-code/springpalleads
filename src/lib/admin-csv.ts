@@ -41,6 +41,7 @@ export function buildLeadsCsv(leads: AdminLeadRecord[]): string {
     "Length (in)",
     "Width (in)",
     "Funnel Status",
+    "Assigned Agent",
     "Call Status",
     "Admin Notes",
     "Source",
@@ -67,6 +68,7 @@ export function buildLeadsCsv(leads: AdminLeadRecord[]): string {
       lead.lead_status === "completed" ? "Completed" : "Pending Size",
       false
     ),
+    escapeCsvCell(lead.assigned_agent ?? "Unassigned"),
     escapeCsvCell(
       CALL_STATUS_LABELS[lead.call_status] ?? lead.call_status ?? "New",
       false

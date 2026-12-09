@@ -18,8 +18,10 @@ import {
   X,
 } from "lucide-react";
 import {
+  ADMIN_AGENTS,
   CALL_STATUS_LABELS,
   PRODUCT_LABELS,
+  type AdminAgent,
   type AdminLeadRecord,
   type AdminLeadSummary,
   type ApiErrorResponse,
@@ -105,6 +107,9 @@ export function AdminDashboard({
   const [search, setSearch] = useState("");
   const [leadStatus, setLeadStatus] = useState<LeadStatus | "all">("all");
   const [callStatus, setCallStatus] = useState<CallStatus | "all">("all");
+  const [assignedAgent, setAssignedAgent] = useState<
+    AdminAgent | "unassigned" | "all"
+  >("all");
   const [productType, setProductType] = useState<ProductType | "all">("all");
   const [utmCampaign, setUtmCampaign] = useState<string>("all");
   const [dateFrom, setDateFrom] = useState("");
@@ -115,6 +120,12 @@ export function AdminDashboard({
   const [errorBanner, setErrorBanner] = useState<string | null>(initialError);
   const [savingLeadIds, setSavingLeadIds] = useState<Record<string, boolean>>({});
   const [savedLeadIds, setSavedLeadIds] = useState<Record<string, boolean>>({});
+  const [savingAgentIds, setSavingAgentIds] = useState<Record<string, boolean>>(
+    {}
+  );
+  const [savedAgentIds, setSavedAgentIds] = useState<Record<string, boolean>>(
+    {}
+  );
 
   // Notes modal / inline editor state
   const [editingNotesLead, setEditingNotesLead] = useState<AdminLeadRecord | null>(
@@ -130,12 +141,22 @@ export function AdminDashboard({
     if (search.trim()) params.set("search", search.trim());
     if (leadStatus !== "all") params.set("leadStatus", leadStatus);
     if (callStatus !== "all") params.set("callStatus", callStatus);
+    if (assignedAgent !== "all") params.set("assignedAgent", assignedAgent);
     if (productType !== "all") params.set("productType", productType);
     if (utmCampaign !== "all") params.set("utmCampaign", utmCampaign);
     if (dateFrom) params.set("dateFrom", dateFrom);
     if (dateTo) params.set("dateTo", dateTo);
     return params.toString();
-  }, [search, leadStatus, callStatus, productType, utmCampaign, dateFrom, dateTo]);
+  }, [
+    search,
+    leadStatus,
+    callStatus,
+    assignedAgent,
+    productType,
+    utmCampaign,
+    dateFrom,
+    dateTo,
+  ]);
 
   const fetchFilteredLeads = useCallback(async () => {
     setIsLoading(true);
@@ -240,6 +261,57 @@ export function AdminDashboard({
     }
   }
 
+  async function handleAgentChange(leadId: string, nextAgent: string) {
+    setErrorBanner(null);
+    setSavingAgentIds((prev) => ({ ...prev, [leadId]: true }));
+
+    try {
+      const response = await fetch(`/api/admin/leads/${leadId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          assignedAgent: nextAgent === "" ? null : nextAgent,
+        }),
+      });
+
+      if (response.status === 401) {
+        router.replace("/admin/login");
+        return;
+      }
+
+      const payload = (await response.json().catch(() => null)) as
+        | { id: string; assigned_agent: string | null; updated_at: string }
+        | ApiErrorResponse
+        | null;
+
+      if (!response.ok || !payload || !("id" in payload)) {
+        const err = payload as ApiErrorResponse | null;
+        setErrorBanner(err?.error ?? "Could not assign agent.");
+        return;
+      }
+
+      setLeads((prev) =>
+        prev.map((lead) =>
+          lead.id === leadId
+            ? {
+                ...lead,
+                assigned_agent: payload.assigned_agent,
+                updated_at: payload.updated_at,
+              }
+            : lead
+        )
+      );
+      setSavedAgentIds((prev) => ({ ...prev, [leadId]: true }));
+      setTimeout(() => {
+        setSavedAgentIds((prev) => ({ ...prev, [leadId]: false }));
+      }, 1500);
+    } catch {
+      setErrorBanner("Network error while assigning agent.");
+    } finally {
+      setSavingAgentIds((prev) => ({ ...prev, [leadId]: false }));
+    }
+  }
+
   async function handleSaveNotes() {
     if (!editingNotesLead || isSavingNotes) return;
     setIsSavingNotes(true);
@@ -301,6 +373,7 @@ export function AdminDashboard({
     setSearch("");
     setLeadStatus("all");
     setCallStatus("all");
+    setAssignedAgent("all");
     setProductType("all");
     setUtmCampaign("all");
     setDateFrom("");
@@ -311,6 +384,7 @@ export function AdminDashboard({
     Boolean(search.trim()) ||
     leadStatus !== "all" ||
     callStatus !== "all" ||
+    assignedAgent !== "all" ||
     productType !== "all" ||
     utmCampaign !== "all" ||
     Boolean(dateFrom) ||
@@ -459,7 +533,7 @@ export function AdminDashboard({
 
         {/* Filters Panel */}
         <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7">
             {/* Search */}
             <div className="relative sm:col-span-2">
               <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -484,6 +558,26 @@ export function AdminDashboard({
               <option value="all">All Funnel Statuses</option>
               <option value="completed">Completed (Size Picked)</option>
               <option value="pending_size">Pending Size (Drop-off)</option>
+            </select>
+
+            {/* Agent */}
+            <select
+              aria-label="Filter by assigned agent"
+              value={assignedAgent}
+              onChange={(e) =>
+                setAssignedAgent(
+                  e.target.value as AdminAgent | "unassigned" | "all"
+                )
+              }
+              className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-slate-900 focus:outline-none"
+            >
+              <option value="all">All Agents</option>
+              <option value="unassigned">Unassigned</option>
+              {ADMIN_AGENTS.map((agent) => (
+                <option key={agent} value={agent}>
+                  {agent}
+                </option>
+              ))}
             </select>
 
             {/* Call Status */}
@@ -598,6 +692,7 @@ export function AdminDashboard({
                       <th className="px-4 py-3">Funnel</th>
                       <th className="px-4 py-3">Campaign</th>
                       <th className="px-4 py-3">Actions</th>
+                      <th className="px-4 py-3">Agent</th>
                       <th className="px-4 py-3">Call Status</th>
                       <th className="px-4 py-3">Notes</th>
                     </tr>
@@ -692,6 +787,34 @@ export function AdminDashboard({
                               <MessageCircle className="h-3.5 w-3.5" />
                               WhatsApp
                             </a>
+                          </div>
+                        </td>
+
+                        <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                          <div className="flex items-center gap-1.5">
+                            <select
+                              aria-label={`Assigned agent for ${lead.customer_name}`}
+                              disabled={Boolean(savingAgentIds[lead.id])}
+                              value={lead.assigned_agent ?? ""}
+                              onChange={(e) =>
+                                void handleAgentChange(lead.id, e.target.value)
+                              }
+                              className={`cursor-pointer rounded-lg border px-2 py-1 text-xs font-semibold focus:outline-none disabled:opacity-60 ${
+                                lead.assigned_agent
+                                  ? "border-brand-border bg-brand-soft/60 text-brand-darker"
+                                  : "border-slate-200 bg-white text-slate-500"
+                              }`}
+                            >
+                              <option value="">Unassigned</option>
+                              {ADMIN_AGENTS.map((agent) => (
+                                <option key={agent} value={agent}>
+                                  {agent}
+                                </option>
+                              ))}
+                            </select>
+                            {savedAgentIds[lead.id] && (
+                              <Check className="h-3.5 w-3.5 text-emerald-600" />
+                            )}
                           </div>
                         </td>
 
@@ -830,29 +953,52 @@ export function AdminDashboard({
                     </a>
                   </div>
 
-                  <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
-                    <select
-                      aria-label={`Call status for ${lead.customer_name}`}
-                      disabled={Boolean(savingLeadIds[lead.id])}
-                      value={lead.call_status}
-                      onChange={(e) =>
-                        void handleCallStatusChange(
-                          lead.id,
-                          e.target.value as CallStatus
-                        )
-                      }
-                      className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${
-                        CALL_STATUS_STYLES[lead.call_status]
-                      }`}
-                    >
-                      {(Object.keys(CALL_STATUS_LABELS) as CallStatus[]).map(
-                        (statusKey) => (
-                          <option key={statusKey} value={statusKey}>
-                            {CALL_STATUS_LABELS[statusKey]}
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        aria-label={`Assigned agent for ${lead.customer_name}`}
+                        disabled={Boolean(savingAgentIds[lead.id])}
+                        value={lead.assigned_agent ?? ""}
+                        onChange={(e) =>
+                          void handleAgentChange(lead.id, e.target.value)
+                        }
+                        className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${
+                          lead.assigned_agent
+                            ? "border-brand-border bg-brand-soft/60 text-brand-darker"
+                            : "border-slate-200 bg-white text-slate-500"
+                        }`}
+                      >
+                        <option value="">Unassigned</option>
+                        {ADMIN_AGENTS.map((agent) => (
+                          <option key={agent} value={agent}>
+                            {agent}
                           </option>
-                        )
-                      )}
-                    </select>
+                        ))}
+                      </select>
+
+                      <select
+                        aria-label={`Call status for ${lead.customer_name}`}
+                        disabled={Boolean(savingLeadIds[lead.id])}
+                        value={lead.call_status}
+                        onChange={(e) =>
+                          void handleCallStatusChange(
+                            lead.id,
+                            e.target.value as CallStatus
+                          )
+                        }
+                        className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${
+                          CALL_STATUS_STYLES[lead.call_status]
+                        }`}
+                      >
+                        {(Object.keys(CALL_STATUS_LABELS) as CallStatus[]).map(
+                          (statusKey) => (
+                            <option key={statusKey} value={statusKey}>
+                              {CALL_STATUS_LABELS[statusKey]}
+                            </option>
+                          )
+                        )}
+                      </select>
+                    </div>
 
                     <button
                       type="button"

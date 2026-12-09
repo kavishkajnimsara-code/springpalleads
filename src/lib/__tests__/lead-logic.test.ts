@@ -179,6 +179,7 @@ describe("Admin CSV export escaping", () => {
         size_label: "75 × 60 inches",
         lead_status: "completed",
         call_status: "new",
+        assigned_agent: "Nipuna",
         admin_notes: "Call after 5pm",
         source: "facebook",
         utm_source: "facebook",

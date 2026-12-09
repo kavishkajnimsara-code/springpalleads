@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isValidCallStatus } from "@/lib/admin-leads";
+import { isValidAdminAgent, isValidCallStatus } from "@/lib/admin-leads";
 import { sendMetaCrmConversionEvent } from "@/lib/meta-capi";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { getAuthenticatedAdmin } from "@/lib/supabase-auth";
@@ -10,6 +10,7 @@ export const runtime = "nodejs";
 
 interface UpdateAdminLeadBody {
   callStatus?: unknown;
+  assignedAgent?: unknown;
   adminNotes?: unknown;
 }
 
@@ -58,6 +59,19 @@ export async function PATCH(
       updates.call_status = body.callStatus;
     }
 
+    if (body.assignedAgent !== undefined) {
+      if (body.assignedAgent === null || body.assignedAgent === "") {
+        updates.assigned_agent = null;
+      } else if (isValidAdminAgent(body.assignedAgent)) {
+        updates.assigned_agent = body.assignedAgent;
+      } else {
+        return NextResponse.json<ApiErrorResponse>(
+          { error: "Invalid agent selection.", code: "VALIDATION_ERROR" },
+          { status: 400 }
+        );
+      }
+    }
+
     if (body.adminNotes !== undefined) {
       if (body.adminNotes === null) {
         updates.admin_notes = null;
@@ -78,21 +92,25 @@ export async function PATCH(
       .update(updates)
       .eq("id", leadId)
       .select(
-        "id, customer_name, phone_number, product_type, call_status, admin_notes, updated_at"
+        "id, customer_name, phone_number, product_type, call_status, assigned_agent, admin_notes, updated_at"
       )
       .maybeSingle();
 
     if (error) {
       console.error("[PATCH /api/admin/leads/:id] Supabase error:", error.message);
+      const needsAgentMigration = error.message.includes("assigned_agent");
       const needsMigration =
+        needsAgentMigration ||
         error.message.includes("call_status") ||
         error.message.includes("admin_notes");
 
       return NextResponse.json<ApiErrorResponse>(
         {
-          error: needsMigration
-            ? "Follow-up columns are missing in Supabase. Please run supabase/migrations/202611260001_add_lead_followup_fields.sql in Supabase SQL Editor."
-            : "Could not update lead right now. Please try again.",
+          error: needsAgentMigration
+            ? "The assigned_agent column is missing in Supabase. Please run supabase/migrations/202612090001_add_assigned_agent.sql in Supabase SQL Editor."
+            : needsMigration
+              ? "Follow-up columns are missing in Supabase. Please run supabase/migrations/202611260001_add_lead_followup_fields.sql in Supabase SQL Editor."
+              : "Could not update lead right now. Please try again.",
           code: needsMigration ? "MIGRATION_REQUIRED" : "DATABASE_ERROR",
         },
         { status: 500 }
@@ -124,6 +142,7 @@ export async function PATCH(
       {
         id: updated.id,
         call_status: updated.call_status,
+        assigned_agent: updated.assigned_agent ?? null,
         admin_notes: updated.admin_notes,
         updated_at: updated.updated_at,
       },

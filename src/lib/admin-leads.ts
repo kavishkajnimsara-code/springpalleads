@@ -1,16 +1,19 @@
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
-import type {
-  AdminLeadRecord,
-  AdminLeadSummary,
-  CallStatus,
-  LeadStatus,
-  ProductType,
+import {
+  ADMIN_AGENTS,
+  type AdminAgent,
+  type AdminLeadRecord,
+  type AdminLeadSummary,
+  type CallStatus,
+  type LeadStatus,
+  type ProductType,
 } from "@/types/lead";
 
 export interface AdminLeadFilters {
   search?: string;
   leadStatus?: LeadStatus | "all";
   callStatus?: CallStatus | "all";
+  assignedAgent?: AdminAgent | "unassigned" | "all";
   productType?: ProductType | "all";
   utmCampaign?: string;
   dateFrom?: string;
@@ -26,8 +29,14 @@ const VALID_CALL_STATUSES: ReadonlySet<string> = new Set<CallStatus>([
   "closed",
 ]);
 
+const VALID_AGENTS: ReadonlySet<string> = new Set<AdminAgent>(ADMIN_AGENTS);
+
 export function isValidCallStatus(value: unknown): value is CallStatus {
   return typeof value === "string" && VALID_CALL_STATUSES.has(value);
+}
+
+export function isValidAdminAgent(value: unknown): value is AdminAgent {
+  return typeof value === "string" && VALID_AGENTS.has(value);
 }
 
 /**
@@ -63,6 +72,10 @@ function normalizeLeadRow(row: Record<string, unknown>): AdminLeadRecord {
     size_label: typeof row.size_label === "string" ? row.size_label : null,
     lead_status: row.lead_status === "completed" ? "completed" : "pending_size",
     call_status: callStatus,
+    assigned_agent:
+      typeof row.assigned_agent === "string" && row.assigned_agent.trim()
+        ? row.assigned_agent.trim()
+        : null,
     admin_notes: typeof row.admin_notes === "string" ? row.admin_notes : null,
     source: typeof row.source === "string" ? row.source : null,
     utm_source: typeof row.utm_source === "string" ? row.utm_source : null,
@@ -81,6 +94,7 @@ export function parseAdminLeadFilters(searchParams: URLSearchParams): AdminLeadF
   const search = searchParams.get("search")?.trim() || undefined;
   const rawLeadStatus = searchParams.get("leadStatus");
   const rawCallStatus = searchParams.get("callStatus");
+  const rawAssignedAgent = searchParams.get("assignedAgent");
   const rawProductType = searchParams.get("productType");
   const utmCampaign = searchParams.get("utmCampaign")?.trim() || undefined;
   const dateFrom = searchParams.get("dateFrom")?.trim() || undefined;
@@ -95,6 +109,13 @@ export function parseAdminLeadFilters(searchParams: URLSearchParams): AdminLeadF
     ? rawCallStatus
     : "all";
 
+  const assignedAgent: AdminAgent | "unassigned" | "all" =
+    rawAssignedAgent === "unassigned"
+      ? "unassigned"
+      : isValidAdminAgent(rawAssignedAgent)
+        ? rawAssignedAgent
+        : "all";
+
   const productType: ProductType | "all" =
     rawProductType === "mattress_only" || rawProductType === "divan_bed_mattress"
       ? rawProductType
@@ -104,6 +125,7 @@ export function parseAdminLeadFilters(searchParams: URLSearchParams): AdminLeadF
     search,
     leadStatus,
     callStatus,
+    assignedAgent,
     productType,
     utmCampaign: utmCampaign === "all" ? undefined : utmCampaign,
     dateFrom,
@@ -129,6 +151,14 @@ export async function fetchAdminLeads(
 
   if (filters.callStatus && filters.callStatus !== "all") {
     query = query.eq("call_status", filters.callStatus);
+  }
+
+  if (filters.assignedAgent && filters.assignedAgent !== "all") {
+    if (filters.assignedAgent === "unassigned") {
+      query = query.is("assigned_agent", null);
+    } else {
+      query = query.eq("assigned_agent", filters.assignedAgent);
+    }
   }
 
   if (filters.productType && filters.productType !== "all") {
