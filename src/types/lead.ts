@@ -19,6 +19,7 @@ export const ADMIN_AGENTS = [
   "Lilumi",
   "Tharindi",
   "Tharuki",
+  "Keshara",
 ] as const;
 
 export type AdminAgent = (typeof ADMIN_AGENTS)[number];
